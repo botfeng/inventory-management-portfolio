@@ -1,0 +1,186 @@
+{
+  "sourceWorkbook": "Fictional portfolio fixtures",
+  "series": [
+    {
+      "name": "Aster展示",
+      "slug": "aster-display",
+      "sortOrder": 2
+    },
+    {
+      "name": "Boreal冷冻",
+      "slug": "boreal-freeze",
+      "sortOrder": 4
+    },
+    {
+      "name": "Cinder消毒",
+      "slug": "cinder-heat",
+      "sortOrder": 5
+    }
+  ],
+  "categories": [
+    {
+      "code": "DEMO-C1",
+      "seriesName": "Aster展示",
+      "subseriesName": "立式展示",
+      "name": "单门冷藏",
+      "description": "虚构样品 · Portfolio fixture",
+      "sortOrder": 0,
+      "images": []
+    },
+    {
+      "code": "DEMO-C2",
+      "seriesName": "Aster展示",
+      "subseriesName": "立式展示",
+      "name": "双门冷藏",
+      "description": "虚构样品 · Portfolio fixture",
+      "sortOrder": 1,
+      "images": []
+    },
+    {
+      "code": "DEMO-C3",
+      "seriesName": "Aster展示",
+      "subseriesName": "台面展示",
+      "name": "台面保鲜",
+      "description": "虚构样品 · Portfolio fixture",
+      "sortOrder": 2,
+      "images": []
+    },
+    {
+      "code": "DEMO-C4",
+      "seriesName": "Boreal冷冻",
+      "subseriesName": "卧式冷冻",
+      "name": "推拉盖",
+      "description": "虚构样品 · Portfolio fixture",
+      "sortOrder": 3,
+      "images": []
+    },
+    {
+      "code": "DEMO-C5",
+      "seriesName": "Boreal冷冻",
+      "subseriesName": "卧式冷冻",
+      "name": "平盖冷冻",
+      "description": "虚构样品 · Portfolio fixture",
+      "sortOrder": 4,
+      "images": []
+    },
+    {
+      "code": "DEMO-C6",
+      "seriesName": "Cinder消毒",
+      "subseriesName": "高温消毒",
+      "name": "双层设备",
+      "description": "虚构样品 · Portfolio fixture",
+      "sortOrder": 5,
+      "images": []
+    }
+  ],
+  "products": [
+    {
+      "sku": "DEMO-AX-D110",
+      "legacyNumber": 1,
+      "seriesName": "Aster展示",
+      "subseriesName": "立式展示",
+      "categoryCode": "DEMO-C1",
+      "model": "AX-D110",
+      "specification": "650×620×1820",
+      "refrigeratedRange": "2～8℃",
+      "frozenRange": "",
+      "highTemperatureRange": "",
+      "purchasePriceCents": 139900,
+      "wholesalePriceCents": 164900,
+      "retailPriceCents": 192900,
+      "sortOrder": 0,
+      "lowStockThreshold": 3,
+      "openingQuantity": 8
+    },
+    {
+      "sku": "DEMO-AX-D230",
+      "legacyNumber": 2,
+      "seriesName": "Aster展示",
+      "subseriesName": "立式展示",
+      "categoryCode": "DEMO-C2",
+      "model": "AX-D230",
+      "specification": "1170×640×1900",
+      "refrigeratedRange": "2～8℃",
+      "frozenRange": "",
+      "highTemperatureRange": "",
+      "purchasePriceCents": 249900,
+      "wholesalePriceCents": 274900,
+      "retailPriceCents": 302900,
+      "sortOrder": 1,
+      "lowStockThreshold": 3,
+      "openingQuantity": 2
+    },
+    {
+      "sku": "DEMO-AX-T090",
+      "legacyNumber": 3,
+      "seriesName": "Aster展示",
+      "subseriesName": "台面展示",
+      "categoryCode": "DEMO-C3",
+      "model": "AX-T090",
+      "specification": "890×520×600",
+      "refrigeratedRange": "2～8℃",
+      "frozenRange": "",
+      "highTemperatureRange": "",
+      "purchasePriceCents": 109900,
+      "wholesalePriceCents": 134900,
+      "retailPriceCents": 162900,
+      "sortOrder": 2,
+      "lowStockThreshold": 3,
+      "openingQuantity": 0
+    },
+    {
+      "sku": "DEMO-BX-F340",
+      "legacyNumber": 4,
+      "seriesName": "Boreal冷冻",
+      "subseriesName": "卧式冷冻",
+      "categoryCode": "DEMO-C4",
+      "model": "BX-F340",
+      "specification": "1150×645×860",
+      "refrigeratedRange": "",
+      "frozenRange": "≤-18℃",
+      "highTemperatureRange": "",
+      "purchasePriceCents": 179900,
+      "wholesalePriceCents": 204900,
+      "retailPriceCents": 232900,
+      "sortOrder": 3,
+      "lowStockThreshold": 3,
+      "openingQuantity": 14
+    },
+    {
+      "sku": "DEMO-BX-F570",
+      "legacyNumber": 5,
+      "seriesName": "Boreal冷冻",
+      "subseriesName": "卧式冷冻",
+      "categoryCode": "DEMO-C5",
+      "model": "BX-F570",
+      "specification": "1580×710×875",
+      "refrigeratedRange": "",
+      "frozenRange": "≤-18℃",
+      "highTemperatureRange": "",
+      "purchasePriceCents": 275900,
+      "wholesalePriceCents": 300900,
+      "retailPriceCents": 328900,
+      "sortOrder": 4,
+      "lowStockThreshold": 3,
+      "openingQuantity": 3
+    },
+    {
+      "sku": "DEMO-CX-H170",
+      "legacyNumber": 6,
+      "seriesName": "Cinder消毒",
+      "subseriesName": "高温消毒",
+      "categoryCode": "DEMO-C6",
+      "model": "CX-H170",
+      "specification": "590×490×1320",
+      "refrigeratedRange": "",
+      "frozenRange": "",
+      "highTemperatureRange": "125℃",
+      "purchasePriceCents": 129900,
+      "wholesalePriceCents": 154900,
+      "retailPriceCents": 182900,
+      "sortOrder": 5,
+      "lowStockThreshold": 3,
+      "openingQuantity": 5
+    }
+  ]
+}

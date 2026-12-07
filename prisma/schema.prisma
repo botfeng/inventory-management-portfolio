@@ -1,0 +1,400 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id                       String             @id @default(cuid())
+  username                 String             @unique
+  displayName              String
+  passwordHash             String
+  active                   Boolean            @default(true)
+  mustChangePassword       Boolean            @default(true)
+  failedLoginAttempts      Int                @default(0)
+  lockedUntil              DateTime?
+  lastLoginAt              DateTime?
+  createdAt                DateTime           @default(now())
+  updatedAt                DateTime           @updatedAt
+  roles                    UserRole[]
+  sessions                 Session[]
+  audits                   AuditLog[]
+  stockDocuments           StockDocument[]    @relation("StockDocumentCreator")
+  priceHistory             PriceHistory[]
+  aiConversations          AiConversation[]
+  aiDrafts                 AiActionDraft[]
+  aiUsageLogs              AiUsageLog[]
+  financialExpensesCreated FinancialExpense[] @relation("FinancialExpenseCreator")
+  financialExpensesDeleted FinancialExpense[] @relation("FinancialExpenseDeleter")
+}
+
+model Role {
+  id          String           @id @default(cuid())
+  key         String           @unique
+  name        String
+  description String           @default("")
+  system      Boolean          @default(false)
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+  users       UserRole[]
+  permissions RolePermission[]
+}
+
+model Permission {
+  id          String           @id @default(cuid())
+  key         String           @unique
+  name        String
+  description String           @default("")
+  roles       RolePermission[]
+}
+
+model UserRole {
+  userId String
+  roleId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role   Role   @relation(fields: [roleId], references: [id], onDelete: Cascade)
+
+  @@id([userId, roleId])
+}
+
+model RolePermission {
+  roleId       String
+  permissionId String
+  role         Role       @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  permission   Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
+
+  @@id([roleId, permissionId])
+}
+
+model Session {
+  id        String   @id @default(cuid())
+  tokenHash String   @unique
+  userId    String
+  ip        String?
+  userAgent String?
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+model CatalogSeries {
+  id         String            @id @default(cuid())
+  name       String            @unique
+  slug       String            @unique
+  sortOrder  Int               @default(0)
+  status     String            @default("ACTIVE")
+  createdAt  DateTime          @default(now())
+  updatedAt  DateTime          @updatedAt
+  subseries  Subseries[]
+  categories ProductCategory[]
+  products   Product[]
+}
+
+model Subseries {
+  id         String            @id @default(cuid())
+  seriesId   String
+  name       String
+  sortOrder  Int               @default(0)
+  createdAt  DateTime          @default(now())
+  updatedAt  DateTime          @updatedAt
+  series     CatalogSeries     @relation(fields: [seriesId], references: [id], onDelete: Cascade)
+  categories ProductCategory[]
+  products   Product[]
+
+  @@unique([seriesId, name])
+}
+
+model ProductCategory {
+  id                     String          @id @default(cuid())
+  code                   String          @unique
+  seriesId               String
+  subseriesId            String?
+  name                   String
+  description            String          @default("")
+  useCasesJson           String          @default("[]")
+  recommendationTagsJson String          @default("[]")
+  recommendationNotes    String          @default("")
+  sortOrder              Int             @default(0)
+  status                 String          @default("ACTIVE")
+  createdAt              DateTime        @default(now())
+  updatedAt              DateTime        @updatedAt
+  series                 CatalogSeries   @relation(fields: [seriesId], references: [id])
+  subseries              Subseries?      @relation(fields: [subseriesId], references: [id])
+  products               Product[]
+  images                 CategoryImage[]
+
+  @@index([seriesId, sortOrder])
+  @@index([subseriesId])
+}
+
+model Product {
+  id                   String              @id @default(cuid())
+  sku                  String              @unique
+  legacyNumber         Int?
+  seriesId             String
+  subseriesId          String?
+  categoryId           String
+  model                String
+  specification        String              @default("")
+  refrigeratedRange    String              @default("")
+  frozenRange          String              @default("")
+  highTemperatureRange String              @default("")
+  lengthMm             Int?
+  depthMm              Int?
+  heightMm             Int?
+  purchasePriceCents   Int                 @default(0)
+  wholesalePriceCents  Int                 @default(0)
+  retailPriceCents     Int                 @default(0)
+  wholesaleOverridden  Boolean             @default(false)
+  retailOverridden     Boolean             @default(false)
+  lowStockThreshold    Int                 @default(2)
+  status               String              @default("ACTIVE")
+  sortOrder            Int                 @default(0)
+  archivedAt           DateTime?
+  createdAt            DateTime            @default(now())
+  updatedAt            DateTime            @updatedAt
+  series               CatalogSeries       @relation(fields: [seriesId], references: [id])
+  subseries            Subseries?          @relation(fields: [subseriesId], references: [id])
+  category             ProductCategory     @relation(fields: [categoryId], references: [id])
+  balances             InventoryBalance[]
+  stockItems           StockDocumentItem[]
+  priceHistory         PriceHistory[]
+
+  @@unique([seriesId, model])
+  @@index([status, sortOrder])
+  @@index([subseriesId])
+  @@index([categoryId])
+}
+
+model CategoryImage {
+  id         String          @id @default(cuid())
+  categoryId String
+  url        String
+  storageKey String?
+  altText    String          @default("")
+  sortOrder  Int             @default(0)
+  primary    Boolean         @default(false)
+  createdAt  DateTime        @default(now())
+  category   ProductCategory @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+
+  @@index([categoryId, sortOrder])
+}
+
+model Warehouse {
+  id        String             @id @default(cuid())
+  code      String             @unique
+  name      String
+  active    Boolean            @default(true)
+  createdAt DateTime           @default(now())
+  updatedAt DateTime           @updatedAt
+  balances  InventoryBalance[]
+  documents StockDocument[]
+}
+
+model InventoryBalance {
+  id          String    @id @default(cuid())
+  productId   String
+  warehouseId String
+  quantity    Int       @default(0)
+  updatedAt   DateTime  @updatedAt
+  product     Product   @relation(fields: [productId], references: [id])
+  warehouse   Warehouse @relation(fields: [warehouseId], references: [id])
+
+  @@unique([productId, warehouseId])
+  @@index([warehouseId])
+}
+
+model StockDocument {
+  id                 String              @id @default(cuid())
+  number             String              @unique
+  type               String
+  reasonCode         String              @default("OTHER")
+  status             String              @default("POSTED")
+  warehouseId        String
+  reference          String?
+  note               String?
+  reversedDocumentId String?             @unique
+  createdById        String
+  postedAt           DateTime            @default(now())
+  createdAt          DateTime            @default(now())
+  warehouse          Warehouse           @relation(fields: [warehouseId], references: [id])
+  createdBy          User                @relation("StockDocumentCreator", fields: [createdById], references: [id])
+  items              StockDocumentItem[]
+  reversedDocument   StockDocument?      @relation("StockReversal", fields: [reversedDocumentId], references: [id])
+  reversal           StockDocument?      @relation("StockReversal")
+
+  @@index([postedAt])
+  @@index([createdById])
+}
+
+model StockDocumentItem {
+  id                     String        @id @default(cuid())
+  documentId             String
+  productId              String
+  requestedQuantity      Int
+  delta                  Int
+  beforeQuantity         Int
+  afterQuantity          Int
+  actualUnitPriceCents   Int?
+  purchaseUnitPriceCents Int?
+  document               StockDocument @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  product                Product       @relation(fields: [productId], references: [id])
+
+  @@index([documentId])
+  @@index([productId])
+}
+
+model FinancialExpense {
+  id          String    @id @default(cuid())
+  category    String
+  amountCents Int
+  occurredAt  DateTime
+  note        String    @default("")
+  createdById String
+  deletedById String?
+  deletedAt   DateTime?
+  createdAt   DateTime  @default(now())
+  createdBy   User      @relation("FinancialExpenseCreator", fields: [createdById], references: [id])
+  deletedBy   User?     @relation("FinancialExpenseDeleter", fields: [deletedById], references: [id])
+
+  @@index([occurredAt])
+  @@index([deletedAt])
+}
+
+model PriceHistory {
+  id                  String   @id @default(cuid())
+  productId           String
+  changedById         String?
+  purchasePriceCents  Int
+  wholesalePriceCents Int
+  retailPriceCents    Int
+  reason              String   @default("")
+  createdAt           DateTime @default(now())
+  product             Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  changedBy           User?    @relation(fields: [changedById], references: [id])
+
+  @@index([productId, createdAt])
+}
+
+model AuditLog {
+  id         String   @id @default(cuid())
+  actorId    String?
+  action     String
+  entityType String
+  entityId   String?
+  beforeJson String?
+  afterJson  String?
+  note       String?
+  ip         String?
+  userAgent  String?
+  createdAt  DateTime @default(now())
+  actor      User?    @relation(fields: [actorId], references: [id])
+
+  @@index([createdAt])
+  @@index([actorId])
+  @@index([entityType, entityId])
+}
+
+model SystemSetting {
+  key       String   @id
+  value     String
+  updatedAt DateTime @updatedAt
+}
+
+model AiConversation {
+  id           String          @id @default(cuid())
+  audience     String
+  sessionHash  String?
+  userId       String?
+  model        String
+  messageCount Int             @default(0)
+  lastActiveAt DateTime        @default(now())
+  expiresAt    DateTime?
+  createdAt    DateTime        @default(now())
+  updatedAt    DateTime        @updatedAt
+  user         User?           @relation(fields: [userId], references: [id], onDelete: SetNull)
+  messages     AiMessage[]
+  drafts       AiActionDraft[]
+  leads        SalesLead[]
+
+  @@index([audience, lastActiveAt])
+  @@index([sessionHash])
+  @@index([userId])
+}
+
+model AiMessage {
+  id             String         @id @default(cuid())
+  conversationId String
+  role           String
+  content        String
+  toolName       String?
+  toolPayload    String?
+  createdAt      DateTime       @default(now())
+  conversation   AiConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+
+  @@index([conversationId, createdAt])
+}
+
+model AiUsageLog {
+  id                  String   @id @default(cuid())
+  audience            String
+  userId              String?
+  ipHash              String?
+  model               String
+  promptTokens        Int      @default(0)
+  cacheHitTokens      Int      @default(0)
+  completionTokens    Int      @default(0)
+  estimatedCostMicros Int      @default(0)
+  status              String   @default("SUCCESS")
+  latencyMs           Int      @default(0)
+  createdAt           DateTime @default(now())
+  user                User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([createdAt])
+  @@index([ipHash, createdAt])
+  @@index([userId, createdAt])
+}
+
+model AiActionDraft {
+  id              String         @id @default(cuid())
+  conversationId  String
+  actorId         String
+  type            String
+  reasonCode      String
+  payloadJson     String
+  summary         String
+  status          String         @default("PENDING")
+  expiresAt       DateTime
+  confirmedAt     DateTime?
+  stockDocumentId String?
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+  conversation    AiConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  actor           User           @relation(fields: [actorId], references: [id])
+
+  @@index([actorId, status])
+  @@index([expiresAt])
+}
+
+model SalesLead {
+  id                 String          @id @default(cuid())
+  conversationId     String?
+  name               String          @default("")
+  contactType        String
+  contact            String
+  storeType          String          @default("")
+  requirementSummary String          @default("")
+  status             String          @default("NEW")
+  consentAt          DateTime
+  createdAt          DateTime        @default(now())
+  updatedAt          DateTime        @updatedAt
+  conversation       AiConversation? @relation(fields: [conversationId], references: [id], onDelete: SetNull)
+
+  @@index([status, createdAt])
+}

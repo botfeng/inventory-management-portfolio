@@ -1,0 +1,12 @@
+node_modules
+.next*
+.git
+.env*
+*.db*
+prisma/*.db*
+portfolio-schema.sql
+data
+public/uploads
+media
+test-results
+playwright-report
